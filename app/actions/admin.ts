@@ -32,6 +32,7 @@ export async function createImage(data: { title: string; url: string; category: 
     userId,
   })
   revalidatePath("/admin")
+  revalidatePath("/")
 }
 
 export async function updateImage(id: number, data: { title?: string; category?: string; published?: boolean }) {
