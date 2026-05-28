@@ -9,6 +9,7 @@ const navLinks = [
   { label: "Mission", href: "#about" },
   { label: "Valeurs", href: "#values" },
   { label: "Programmes", href: "#programs" },
+  { label: "Galerie", href: "#gallery" },
   { label: "Prière", href: "#prayer" },
   { label: "Contact", href: "#contact" },
 ];
