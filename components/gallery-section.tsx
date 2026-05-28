@@ -1,51 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
-const galleryImages = [
+// Default images shown when database is empty
+const defaultImages = [
   {
     id: 1,
-    src: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80",
+    url: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80",
     title: "Louange et Adoration",
     category: "Prière",
   },
   {
     id: 2,
-    src: "https://images.unsplash.com/photo-1609234656388-0ff363383899?w=800&q=80",
+    url: "https://images.unsplash.com/photo-1609234656388-0ff363383899?w=800&q=80",
     title: "Communauté Africaine",
     category: "Communion",
   },
   {
     id: 3,
-    src: "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=800&q=80",
+    url: "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=800&q=80",
     title: "Intercession",
     category: "Prière",
   },
   {
     id: 4,
-    src: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=800&q=80",
+    url: "https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=800&q=80",
     title: "Étude Biblique",
     category: "Enseignement",
   },
   {
     id: 5,
-    src: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80",
+    url: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80",
     title: "Fraternité",
     category: "Communion",
   },
   {
     id: 6,
-    src: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80",
+    url: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?w=800&q=80",
     title: "Famille en Christ",
     category: "Communion",
   },
 ];
 
-export function GallerySection() {
+type GalleryImage = {
+  id: number;
+  url: string;
+  title: string;
+  category: string;
+};
+
+export function GallerySection({ images: dbImages }: { images?: GalleryImage[] }) {
   const [selectedImage, setSelectedImage] = useState<number | null>(null);
   const [filter, setFilter] = useState("Tous");
+
+  // Use database images if available, otherwise use defaults
+  const galleryImages = dbImages && dbImages.length > 0 ? dbImages : defaultImages;
 
   const categories = ["Tous", "Prière", "Communion", "Enseignement"];
   
@@ -68,9 +79,21 @@ export function GallerySection() {
     }
   };
 
+  // Handle keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (selectedImage === null) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") goToPrev();
+      if (e.key === "ArrowRight") goToNext();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedImage, filteredImages.length]);
+
   return (
     <section id="gallery" className="relative overflow-hidden bg-background py-24">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[var(--gold)]/5 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
       
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <motion.div
@@ -80,11 +103,11 @@ export function GallerySection() {
           transition={{ duration: 0.8 }}
           className="mb-16 text-center"
         >
-          <span className="mb-4 inline-block rounded-full border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-[var(--gold)]">
+          <span className="mb-4 inline-block rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-primary">
             Galerie
           </span>
           <h2 className="font-serif text-4xl font-bold text-foreground md:text-5xl">
-            Notre <span className="text-[var(--gold)]">Communauté</span>
+            Notre <span className="text-primary">Communauté</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
             Découvrez les moments de grâce et de communion de notre famille spirituelle africaine.
@@ -99,8 +122,8 @@ export function GallerySection() {
               onClick={() => setFilter(cat)}
               className={`rounded-full px-5 py-2 text-sm font-medium transition-all ${
                 filter === cat
-                  ? "bg-[var(--gold)] text-primary-foreground"
-                  : "border border-border bg-card text-foreground/70 hover:border-[var(--gold)]/50 hover:text-[var(--gold)]"
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-card text-foreground/70 hover:border-primary/50 hover:text-primary"
               }`}
             >
               {cat}
@@ -127,14 +150,14 @@ export function GallerySection() {
               >
                 <div className="aspect-[4/3]">
                   <img
-                    src={image.src}
+                    src={image.url}
                     alt={image.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                 <div className="absolute bottom-0 left-0 right-0 translate-y-full p-4 transition-transform duration-300 group-hover:translate-y-0">
-                  <span className="mb-1 inline-block rounded-full bg-[var(--gold)]/20 px-2 py-0.5 text-xs text-[var(--gold)]">
+                  <span className="mb-1 inline-block rounded-full bg-primary/20 px-2 py-0.5 text-xs text-primary">
                     {image.category}
                   </span>
                   <h3 className="text-lg font-semibold text-white">{image.title}</h3>
@@ -176,7 +199,7 @@ export function GallerySection() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              src={filteredImages[selectedImage].src}
+              src={filteredImages[selectedImage].url}
               alt={filteredImages[selectedImage].title}
               className="max-h-[85vh] max-w-full rounded-lg object-contain"
               onClick={(e) => e.stopPropagation()}
@@ -191,7 +214,7 @@ export function GallerySection() {
             </button>
             
             <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-center">
-              <span className="rounded-full bg-[var(--gold)]/20 px-3 py-1 text-sm text-[var(--gold)]">
+              <span className="rounded-full bg-primary/20 px-3 py-1 text-sm text-primary">
                 {filteredImages[selectedImage].category}
               </span>
               <h3 className="mt-2 text-xl font-semibold text-white">

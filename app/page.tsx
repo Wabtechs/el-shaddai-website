@@ -11,8 +11,18 @@ import { TestimonialsSection } from "@/components/testimonials-section";
 import { BibleVersesSection } from "@/components/bible-verses-section";
 import { CtaSection } from "@/components/cta-section";
 import { SiteFooter } from "@/components/site-footer";
+import { db } from "@/lib/db";
+import { images } from "@/lib/db/schema";
+import { eq, desc } from "drizzle-orm";
 
-export default function Page() {
+export default async function Page() {
+  // Fetch published images for the gallery
+  const publishedImages = await db
+    .select()
+    .from(images)
+    .where(eq(images.published, true))
+    .orderBy(desc(images.createdAt));
+
   return (
     <>
       <Particles />
@@ -22,7 +32,7 @@ export default function Page() {
         <AboutSection />
         <ValuesSection />
         <ProgramsSection />
-        <GallerySection />
+        <GallerySection images={publishedImages} />
         <LiveSection />
         <PrayerFormSection />
         <TestimonialsSection />
